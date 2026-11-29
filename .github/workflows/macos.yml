@@ -1,0 +1,30 @@
+name: macOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        run: swift test
+      - name: Package Intel and Apple silicon app
+        run: ./scripts/build-app.sh release --universal
+      - name: Check packaged download
+        working-directory: build
+        run: |
+          shasum -a 256 -c Calculator-macOS.zip.sha256
+          ditto -x -k Calculator-macOS.zip "$RUNNER_TEMP/verify"
+          codesign --verify --strict "$RUNNER_TEMP/verify/Calculator.app"
+          slices="$(lipo -archs "$RUNNER_TEMP/verify/Calculator.app/Contents/MacOS/MacCalculator")"
+          [[ " $slices " == *" arm64 "* && " $slices " == *" x86_64 "* ]] || { echo "Missing architecture in $slices"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Calculator-macOS-local-build
+          path: |
+            build/Calculator-macOS.zip
+            build/Calculator-macOS.zip.sha256
+          if-no-files-found: error
