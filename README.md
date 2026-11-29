@@ -2,6 +2,8 @@
 
 A native SwiftUI/AppKit calculator using Microsoft's Windows Calculator C++ engine. Version 0.2 follows Windows' keypad layouts, navigation, scientific functions, programmer tools, and history/memory panels while retaining the macOS window, menu bar, clipboard, appearance, and keyboard conventions.
 
+[Manuale d’uso in italiano](docs/MANUALE.md)
+
 ## Build and run
 
 ```sh

@@ -4,3 +4,12 @@ build/
 DerivedData/
 upstream/
 .DS_Store
+
+# Local credentials and distribution signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pfx
+*.keychain-db
